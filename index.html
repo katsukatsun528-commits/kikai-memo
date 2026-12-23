@@ -153,6 +153,46 @@ header.top h1{font-size:18px;margin:0;flex:1;line-height:1.3}
 .mchip{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .composer input[type=month]{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);font-size:14px}
 .sheet input[type=month],.sheet input[type=date]{max-width:100%}
+.pdfs{display:flex;flex-direction:column;gap:6px;margin:6px 0}.pdfrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel);font-size:14px;color:var(--ink);text-align:left}.pdfn{flex:1;min-width:0;overflow-wrap:anywhere}.pdfopen{width:100%;overflow-wrap:anywhere}.x2{border:0;background:transparent;font-size:20px;color:var(--mute);padding:0 6px}.fmsg{margin:4px 0;color:#c0392b;font-size:13px}
+.sech{margin:16px 0 0;font-size:14px;color:var(--mute)}
+.todo{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.todo li{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--doing);border-radius:10px;padding:10px 12px}
+.todo li.over{border-left-color:var(--over)}
+.tmain{flex:1;min-width:0}.tname{font-weight:700}.tnote{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tdue{font-size:13px;color:var(--mute)}.tdue.warn{color:var(--doing);font-weight:700}.tdue.over{color:var(--over);font-weight:700}
+.tk{border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sheet .tk>input{width:22px;height:22px;padding:0}
+.sheet .tk>label{color:var(--ink);font-size:16px;flex:1}
+.tkbody{width:100%;display:flex;flex-direction:column;gap:6px}
+.sheet .tk textarea{min-height:56px}
+.tk>input:not(:checked)~.tkbody{display:none}
+.rleft{font-size:12px;color:var(--doing);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rleft.alldone{color:var(--ok)}
+.post.fin .text,.post.tdone .text{white-space:pre-wrap}
+.post.tdone .dot{background:var(--ok);color:#fff}
+/* compact */
+html,body{font-size:14px;line-height:1.45}
+header.top{padding:calc(8px + env(safe-area-inset-top)) 0 6px;gap:8px}
+header.top h1{font-size:15px}.ver{font-size:10px}.back{padding:4px 10px;font-size:13px}
+.btn{padding:5px 12px;font-size:13px;border-radius:8px}.btn.small{padding:3px 10px;font-size:12px}
+.tools{gap:6px;padding:8px 0}.tools input[type=search]{padding:6px 10px}.seg button{padding:3px 6px;font-size:13px}
+.row{padding:6px 2px;gap:8px}.rttl{font-size:13px}.rname{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rleft,.rdate{font-size:11px}
+.head{padding:8px 0}.head h2{font-size:16px;margin:0 0 2px}.facts{gap:2px 10px;font-size:12px}.actions{margin-top:6px;gap:6px}.blk{margin:4px 0 0;font-size:13px}
+.sech{margin:10px 0 0;font-size:12px}
+.post{gap:8px;padding:6px 0}.dot{width:22px;height:22px;font-size:10px;border-width:1px}.post::before{left:10px;top:30px}
+.pmeta{font-size:11px;gap:6px}.text{margin:1px 0 0;font-size:13px}.del{font-size:11px;padding:0 3px}.th{width:60px;height:60px}
+.todo{margin-top:4px;gap:5px}.todo li{padding:5px 8px;border-radius:8px;align-items:center}.tname{font-size:13px}.tdue,.tnote{font-size:12px}
+.composer{padding:8px 0;gap:6px}.composer textarea{min-height:48px;padding:6px 10px}
+#more summary{font-size:12px;color:var(--mute);cursor:pointer}.morebox{display:flex;flex-direction:column;gap:6px;padding-top:6px}
+.sheet{padding:12px 14px calc(14px + env(safe-area-inset-bottom));gap:6px}.sheet h3{font-size:15px}.sheet label{font-size:12px;gap:2px}
+.sheet input,.sheet select,.sheet textarea{padding:5px 10px;border-radius:8px}.sheet textarea{min-height:52px}
+.sheet .tk textarea{min-height:40px}.tk{padding:4px 10px;gap:6px}.sheet .tk>input{width:18px;height:18px}.sheet .tk>label{font-size:14px}.tkbody{gap:4px}
+.picks{gap:4px}.pick{font-size:12px;padding:1px 8px}
+.foot{margin-top:14px;font-size:11px}
+.pmeta .gap{visibility:hidden;width:0;overflow:hidden;white-space:nowrap}[data-delpost]{display:none}
+/* iPhoneの入力欄は16px未満だと自動で拡大するため */
+input:not([type=checkbox]),select,textarea{font-size:16px!important}
+.composer .duelab:has(#due),#due~.stamp,.composer .bar:has(#due){display:none}
 </style>
 </head>
 <body>
@@ -160,11 +200,11 @@ header.top h1{font-size:18px;margin:0;flex:1;line-height:1.3}
 
 <script>
 /* ===== 版数 ===== */
-var APP_VERSION="v0.2";
-var APP_DATE="2026-12-17";
+var APP_VERSION="v0.4";
+var APP_DATE="2026-12-23";
 
 /* ===== 設定 ===== */
-var DEFAULT_SETTINGS={theme:"white",photoMax:640};
+var DEFAULT_SETTINGS={theme:"white",photoMax:640,taskTypes:["新台枠リスト","下取りリスト","リユース返却発送"]};
 function ymNow(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)}
 function fmtMonth(m){if(!m)return "";var a=m.split("-");return a[0]+"年"+(+a[1])+"月分"}
 function shortMonth(m){if(!m)return "";return (+m.split("-")[1])+"月分"}
@@ -216,7 +256,22 @@ function save(){
     try{localStorage.setItem(LSK,JSON.stringify(st));if(saveFail){saveFail=false;render()}}catch(e){saveFail=true;render()}
   });
 }
-function usage(){var n=0,b=0;cases.forEach(function(c){c.posts.forEach(function(p){(p.photos||[]).forEach(function(u){n++;b+=u.length})})});return{n:n,kb:Math.round(b*0.75/1024)}}
+var PDF_MAX=5*1024*1024,PDF_N=3;
+function fmtSize(b){return b>=1048576?(b/1048576).toFixed(1)+"MB":Math.max(1,Math.round(b/1024))+"KB"}
+function pdfRows(list,rmAttr){return list.map(function(f,i){return '<span class="pdfrow"><span class="pdfn">📄 '+esc(f.name)+' <span class="stamp">'+fmtSize(f.size)+'</span></span>'+(rmAttr?'<button class="x2" '+rmAttr+'="'+i+'" aria-label="このPDFを外す">×</button>':'')+'</span>'}).join("")}
+function pdfOpen(f){try{var b=f.d.split(",")[1],bin=atob(b),n=bin.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=bin.charCodeAt(i);var url=URL.createObjectURL(new Blob([u],{type:"application/pdf"}));var w=window.open(url,"_blank");if(!w)location.href=url;setTimeout(function(){URL.revokeObjectURL(url)},60000)}catch(e){view.dlg={type:"msg",text:"PDFを開けませんでした。"};render()}}
+function addPdfs(files,target,done){
+  var list=Array.prototype.slice.call(files);view.fmsg="";
+  (function next(){
+    if(!list.length){done();return}
+    var f=list.shift();
+    if(!(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){view.fmsg="PDFファイルだけ添付できます。";next();return}
+    if(target.length>=PDF_N){view.fmsg="PDFは1つの記録に"+PDF_N+"件までです。";next();return}
+    if(f.size>PDF_MAX){view.fmsg=f.name+" は大きすぎます（"+fmtSize(f.size)+"）。1件"+fmtSize(PDF_MAX)+"までです。";next();return}
+    var fr=new FileReader();fr.onload=function(){target.push({id:uid(),name:f.name,size:f.size,d:String(fr.result).replace(/^data:[^;,]*/,"data:application/pdf")});next()};fr.onerror=function(){view.fmsg="読み込めませんでした。";next()};fr.readAsDataURL(f);
+  })();
+}
+function usage(){var n=0,b=0;cases.forEach(function(c){c.posts.forEach(function(p){(p.photos||[]).forEach(function(u){n++;b+=u.length})})});var pk=0,pn=0;cases.forEach(function(c){c.posts.forEach(function(p){(p.files||[]).forEach(function(f){pn++;pk+=f.size||0})})});return{n:n,kb:Math.round(b*0.75/1024),pn:pn,pkb:Math.round(pk/1024)}}
 /* 写真は長辺を縮めてJPEGで保存する */
 function shrink(file,cb){
   var url=URL.createObjectURL(file);var im=new Image();
@@ -241,12 +296,39 @@ function find(id){for(var i=0;i<cases.length;i++)if(cases[i].id===id)return case
 function lastAt(c){var m=c.created;c.posts.forEach(function(p){if(p.at>m)m=p.at});return m}
 
 /* ===== 状態 ===== */
-var view={pend:[],sort:"upd",name:"list",id:null,filter:"doing",catf:"all",q:"",dlg:null,editAt:false};
+var view={pend:[],pendf:[],fmsg:"",sort:"upd",name:"list",id:null,filter:"doing",catf:"all",q:"",dlg:null,editAt:false};
 var app=document.getElementById("app");
 
-function statusPill(c){return c.closed?'<span class="pill done">完了</span>':'<span class="pill doing">使用中</span>'}
+function openTasks(c){return (c.tasks||[]).filter(function(t){return !t.done})}
+function nextDue(c){if(c.due)return c.due;var a=openTasks(c).map(function(t){return t.due}).filter(Boolean).sort();return a[0]||""}
+function noteLabel(n){return n.indexOf("新台枠")>=0?"新台枠番号":(n.indexOf("下取")>=0?"下取り内容":"メモ")}
+function ymShort(m){if(!m)return "";var a=m.split("-");return a[0]+"年"+(+a[1])+"月分"}
+function taskRows(c,vals){
+  var names=(settings.taskTypes||[]).slice();((c&&c.tasks)||[]).forEach(function(t){if(names.indexOf(t.name)<0)names.push(t.name)});
+  return names.map(function(n,i){
+    var t=vals?vals.filter(function(x){return x.name===n})[0]:((c&&c.tasks)||[]).filter(function(x){return x.name===n})[0];
+    var on=vals?!!(t&&t.on):!!t;
+    return '<div class="tk" data-task="'+esc(n)+'"><input type="checkbox" id="tk'+i+'"'+(on?' checked':'')+'><label for="tk'+i+'">'+esc(n)+(t&&t.done?'（完了済み）':'')+'</label><div class="tkbody">'+
+      '<label>期限<input type="date" class="tkdue" value="'+esc(t&&t.due||"")+'"></label>'+
+      '<label>'+noteLabel(n)+'<textarea class="tknote" rows="2">'+esc(t&&t.note||"")+'</textarea></label></div></div>';
+  }).join("");
+}
+function readTasks(){return Array.prototype.map.call(document.querySelectorAll(".tk"),function(e){return{name:e.getAttribute("data-task"),on:e.querySelector("input[type=checkbox]").checked,due:e.querySelector(".tkdue").value,note:e.querySelector(".tknote").value.trim()}})}
+function applyTasks(c,list){
+  c.tasks=list.filter(function(x){return x.on}).map(function(x){var o=(c.tasks||[]).filter(function(t){return t.name===x.name})[0];return{id:o?o.id:uid(),name:x.name,due:x.due,note:x.note,done:o?o.done:""}});
+}
+function renderTodo(c){
+  var open=openTasks(c).sort(function(a,b){return (a.due||"9999")<(b.due||"9999")?-1:1});
+  var h='<h3 class="sech">残りの作業（'+open.length+'件）</h3>';
+  if(!open.length)return h+'<p class="empty" style="padding:8px 0">'+((c.tasks||[]).length?'すべての作業が終わりました。':'作業は未登録です。「基本情報を編集」でチェックを入れます。')+'</p>';
+  return h+'<ul class="todo">'+open.map(function(t){return '<li class="'+(t.due?dueClass(t.due):'')+'"><div class="tmain"><div class="tname">'+esc(t.name)+'</div>'+
+    '<div class="tdue '+(t.due?dueClass(t.due):'')+'">'+(t.due?'期限 '+fmtDue(t.due)+'・'+dueLabel(t.due):'期限なし')+'</div>'+
+    (t.note?'<div class="tnote">'+noteLabel(t.name)+'：'+esc(t.note)+'</div>':'')+'</div><button class="btn ok small" data-done="'+t.id+'">完了</button></li>'}).join("")+'</ul>';
+}
+function statusPill(c){return c.closed?'<span class="pill done">完了</span>':'<span class="pill doing">作業中</span>'}
 
 function render(){
+  var moreEl=document.getElementById("more");view.more=moreEl?moreEl.open:false;
   var keepDraft=document.getElementById("draft");
   var draft=keepDraft?keepDraft.value:"";
   var dueEl=document.getElementById("due");var dueVal=dueEl?dueEl.value:"";
@@ -262,33 +344,33 @@ function render(){
 function renderList(){
   var q=view.q.trim().toLowerCase();
   var base=cases.filter(function(c){
-        if(q){var hay=(c.title+" "+(c.target||"")+" "+(c.contact||"")+" "+(c.summary||"")+" "+(c.detail||"")+" "+c.posts.map(function(p){return p.text+" "+fmtMonth(p.month)}).join(" ")).toLowerCase();if(hay.indexOf(q)<0)return false}
+        if(q){var hay=(c.title+" "+(c.tasks||[]).map(function(t){return t.name+" "+t.note}).join(" ")+" "+ymShort(c.newMonth)+" "+(c.target||"")+" "+(c.contact||"")+" "+(c.summary||"")+" "+(c.detail||"")+" "+c.posts.map(function(p){return p.text+" "+fmtMonth(p.month)}).join(" ")).toLowerCase();if(hay.indexOf(q)<0)return false}
     return true;
   });
   var nDoing=base.filter(function(c){return !c.closed}).length;
   var nDone=base.length-nDoing;
   var list=base.filter(function(c){return view.filter==="all"||(view.filter==="doing"?!c.closed:!!c.closed)})
     .sort(function(a,b){
-      if(view.sort==="due"){var ad=(!a.closed&&a.due)||"9999",bd=(!b.closed&&b.due)||"9999";if(ad!==bd)return ad<bd?-1:1}
+      if(view.sort==="due"){var ad=(!a.closed&&nextDue(a))||"9999",bd=(!b.closed&&nextDue(b))||"9999";if(ad!==bd)return ad<bd?-1:1}
       return lastAt(b)<lastAt(a)?-1:1});
   var h='<header class="top"><h1>機械メモ</h1><span class="ver">'+esc(APP_VERSION)+' / '+esc(APP_DATE)+'</span><button class="back" data-act="settings">設定</button></header>';
-  h+='<div class="tools"><input type="search" id="q" placeholder="機械名・メーカー・担当・内容で検索" value="'+esc(view.q)+'" aria-label="検索">';
+  h+='<div class="tools"><input type="search" id="q" placeholder="機種名・メーカー・担当・内容で検索" value="'+esc(view.q)+'" aria-label="検索">';
   h+='<div class="seg" role="group" aria-label="状態">'+
-    seg("doing","使用中 "+nDoing)+seg("done","完了 "+nDone)+seg("all","すべて "+base.length)+'</div>'+
+    seg("doing","作業中 "+nDoing)+seg("done","完了 "+nDone)+seg("all","すべて "+base.length)+'</div>'+
     '<div class="sortrow">並び順 <button data-sort="upd" aria-pressed="'+(view.sort==="upd")+'">更新が新しい順</button><button data-sort="due" aria-pressed="'+(view.sort==="due")+'">期限が近い順</button></div></div>';
-  if(!list.length){h+='<p class="empty">'+(cases.length?'該当する機械がありません。':'まだ機械メモがありません。右下の「＋ 新しい機械」から始めます。')+'</p>'}
+  if(!list.length){h+='<p class="empty">'+(cases.length?'該当する機械がありません。':'まだ登録がありません。右下の「＋ 新しい機種」から始めます。')+'</p>'}
   else{
     h+='<ul class="rows">';
     list.forEach(function(c){
       h+='<li><button class="row'+(c.closed?' done':'')+'" data-open="'+c.id+'">'+
         '<span class="st '+(c.closed?'done':'doing')+'" title="'+(c.closed?'完了':'対応中')+'"></span>'+
-        '<span class="rmain"><span class="rttl">'+esc(c.title)+'</span>'+
-        '<span class="rsub">'+esc(c.target||"メーカー未設定")+(c.contact?' ・ '+esc(c.contact):'')+' ・ '+c.posts.length+'件</span></span>'+
-        '<span class="rdate'+(!c.closed&&c.due?' hasdue '+dueClass(c.due):'')+'">'+(c.closed?'完了 '+fmtShortDate(c.closed):(c.due?'期限 '+fmtDue(c.due):fmtShortDate(lastAt(c))))+'</span></button></li>';
+        '<span class="rmain"><span class="rttl">'+esc((c.newMonth?ymShort(c.newMonth)+"　":"")+(c.target||"メーカー未設定"))+'</span>'+
+        '<span class="rname">'+esc(c.title)+'</span>'+((c.tasks||[]).length?(openTasks(c).length?'<span class="rleft">残り：'+esc(openTasks(c).map(function(t){return t.name}).join("、"))+'</span>':'<span class="rleft alldone">作業はすべて完了</span>'):'')+'</span>'+
+        '<span class="rdate'+(!c.closed&&nextDue(c)?' hasdue '+dueClass(nextDue(c)):'')+'">'+(c.closed?'完了 '+fmtShortDate(c.closed):(nextDue(c)?'期限 '+fmtDue(nextDue(c)):fmtShortDate(lastAt(c))))+'</span></button></li>';
     });
     h+='</ul>';
   }
-  h+='<button class="fab" data-act="new">＋ 新しい機械</button>';
+  h+='<button class="fab" data-act="new">＋ 新しい機種</button>';
   return h;
 }
 function catBtn(k,label){return '<button data-catf="'+esc(k)+'" aria-pressed="'+(view.catf===k)+'">'+esc(label)+'</button>'}
@@ -298,8 +380,9 @@ function renderSettings(){
   var h='<header class="top"><button class="back" data-act="back">← 一覧</button><h1>設定</h1><span class="ver">'+esc(APP_VERSION)+' / '+esc(APP_DATE)+'</span></header>';
   h+='<section class="sset"><h2>背景の色</h2><p class="note">画面全体の明るさを選びます。</p><div class="seg" role="group" aria-label="背景の色">'+
     [["white","白"],["gray","グレー"],["black","黒"],["auto","端末に合わせる"]].map(function(o){return '<button data-bg="'+o[0]+'" aria-pressed="'+((settings.theme||"white")===o[0])+'">'+o[1]+'</button>'}).join("")+'</div></section>';
+  h+=settingsSection("taskTypes","作業の項目","機種の登録画面でチェックできる項目です。");
   var u=usage();
-  h+='<section class="sset"><h2>写真の大きさ</h2><p class="note">大きいほど細部まで見えますが、保存できる枚数は減ります。変更は、これから追加する写真に反映されます。現在 '+u.n+'枚・約'+u.kb+'KB。</p><div class="seg" role="group" aria-label="写真の大きさ">'+
+  h+='<section class="sset"><h2>写真の大きさ</h2><p class="note">大きいほど細部まで見えますが、保存できる枚数は減ります。変更は、これから追加する写真に反映されます。現在 '+u.n+'枚・約'+u.kb+'KB（PDF '+u.pn+'件・約'+u.pkb+'KB）。</p><div class="seg" role="group" aria-label="写真の大きさ">'+
     [[640,"小"],[800,"標準"],[1024,"大"]].map(function(o){return '<button data-pm="'+o[0]+'" aria-pressed="'+((settings.photoMax||800)===o[0])+'">'+o[1]+'（長辺'+o[0]+'px）</button>'}).join("")+'</div></section>';
   h+='<section class="sset"><h2>バックアップ</h2><p class="note">'+(settings.lastBackup?'最後のバックアップ：'+fmtDate(settings.lastBackup)+' '+fmtTime(settings.lastBackup)+'。':'まだバックアップしていません。')+
     'Excelは、機械ごとのシートと、全部の履歴をまとめたシートが入ります（写真は枚数のみ）。写真も含めて残すときは「バックアップを保存」を使います。保存先は、iPhoneの「ファイル」でiCloud Driveを選べます。</p><div class="actions">'+
@@ -321,7 +404,7 @@ function settingsSection(key,title,note){
       '<button class="btn small" data-mv="'+key+':'+i+':1"'+(i===arr.length-1?' disabled':'')+' aria-label="下へ">↓</button>'+
       '<button class="btn small" data-rm="'+key+':'+i+'">削除</button></li>';
   });
-  h+='</ul><div class="sadd"><input id="add-'+key+'" placeholder="'+title+'を追加（例：'+(key==="cats"?"警備":"FAX")+'）" aria-label="'+title+'を追加"><button class="btn primary small" data-add="'+key+'">追加</button></div></section>';
+  h+='</ul><div class="sadd"><input id="add-'+key+'" placeholder="'+title+'を追加（例：'+(key==="taskTypes"?"看板交換":"FAX")+'）" aria-label="'+title+'を追加"><button class="btn primary small" data-add="'+key+'">追加</button></div></section>';
   return h;
 }
 
@@ -329,29 +412,23 @@ function seg(k,label){return '<button data-filter="'+k+'" aria-pressed="'+(view.
 
 function renderDetail(){
   var c=find(view.id);if(!c){view.name="list";return renderList()}
-  var posts=c.posts.slice().sort(function(a,b){return a.at<b.at?1:-1});
+  var posts=c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1});
   var first=c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1})[0];
-  var h='<header class="top"><button class="back" data-act="back">← 一覧</button><h1></h1><span class="ver">'+esc(APP_VERSION)+' / '+esc(APP_DATE)+'</span></header>';
-  h+='<div class="head"><h2>'+esc(c.title)+'</h2><div class="facts">'+statusPill(c)+
+  var h='<header class="top"><button class="back" data-act="back">← 一覧</button><h1 class="rttl">'+esc(c.title)+'</h1><span class="ver">'+esc(APP_VERSION)+' / '+esc(APP_DATE)+'</span></header>';
+  h+='<div class="head"><h2>'+esc(c.title)+'</h2><div class="facts">'+statusPill(c)+(c.newMonth?'<span><b>'+ymShort(c.newMonth)+'</b></span>':'')+
     '<span>メーカー <b>'+esc(c.target||"未設定")+'</b></span>'+(c.contact?'<span>担当 <b>'+esc(c.contact)+'</b></span>':'')+
     '<span>登録日 <b>'+fmtDate(c.created)+'</b></span>'+
     (c.closed?'<span>完了日 <b>'+fmtDate(c.closed)+'</b></span><span>対応期間 <b>'+(daysBetween(c.created,c.closed)+1)+'日</b></span>':'<span>経過 <b>'+(daysBetween(c.created,nowIso())+1)+'日目</b></span>')+(c.due&&!c.closed?'<span class="duef '+dueClass(c.due)+'">期限 <b>'+fmtDue(c.due)+'</b>（'+dueLabel(c.due)+'）</span>':'')+
-    '</div>'+(c.summary?'<div class="blk"><b>概要</b><p>'+esc(c.summary)+'</p></div>':'')+(c.detail?'<div class="blk"><b>内容</b><p>'+esc(c.detail)+'</p></div>':'')+'<div class="actions">'+
+    '</div>'+(c.summary?'<div class="blk"><b>概要</b><p>'+esc(c.summary)+'</p></div>':'')+(c.detail?'<div class="blk"><b>備考</b><p>'+esc(c.detail)+'</p></div>':'')+'<div class="actions"><button class="btn small" data-act="edit">基本情報を編集</button></div></div>';
+  var acts='<div class="actions">'+
     (c.closed?'<button class="btn" data-act="reopen">再開する</button>':'<button class="btn ok" data-act="close">完了にする</button>')+
-    '<button class="btn" data-act="xlsxcase">Excelで保存</button><button class="btn" data-act="copycase">Excel用にコピー</button><button class="btn" data-act="edit">機械の情報を編集</button><button class="btn" data-act="delcase">機械を削除</button></div></div>';
+    '<button class="btn" data-act="xlsxcase">Excelで保存</button><button class="btn" data-act="copycase">Excel用にコピー</button><button class="btn" data-act="delcase">機種を削除</button></div></div>';
   if(c.closed){h+='<div class="closedbox">'+fmtDate(c.closed)+' '+fmtTime(c.closed)+' に完了にしました。続きを書き足すと記録に残ります。</div>'}
-  h+='<div class="composer"><textarea id="draft" placeholder="追記する内容（例：11月分の請求を確認）" aria-label="追記の内容"></textarea>'+
-    '<div class="bar"><label class="duelab">予定期限（任意）<input type="date" id="due" aria-label="期限"></label>'+(c.due&&!c.closed?'<span class="stamp">現在の予定期限 '+fmtDue(c.due)+' <button class="del" data-act="clrdue">期限を外す</button></span>':'<span class="stamp">日付を入れて記録すると、期限もタイムラインに残ります</span>')+'</div>'+
-    '<div class="bar"><label class="btn small photobtn">写真を追加（撮影・選択）<input type="file" id="photo" accept="image/*" multiple hidden></label><span class="stamp">'+view.pend.length+'/4枚。自動で小さく保存します</span></div>'+
-    (view.pend.length?'<div class="thumbs">'+view.pend.map(function(u,i){return '<span class="th"><img src="'+u+'" alt="追加する写真"><button class="x" data-rmpend="'+i+'" aria-label="この写真をやめる">×</button></span>'}).join("")+'</div>':'')+
-    '<div class="bar"><label class="duelab">何月分<input type="month" id="mon" value="'+ymNow()+'" aria-label="何月分"></label>'+
-    (view.editAt?'<input type="datetime-local" id="at" value="'+toLocalInput(new Date())+'" aria-label="対応日時">':'<span class="stamp">日時は記録時に自動で入ります <button class="del" data-act="editat">変更する</button></span>')+
-    '<button class="btn primary" data-act="post">追記する</button></div></div>';
-  h+='<ol class="feed">';
+  h+='<h3 class="sech">経過</h3><ol class="feed">';
   posts.forEach(function(p){
     var isStart=first&&p.id===first.id;
-    var cls="post"+(p.fin?" fin":"")+(isStart?" start":"");
-    var mark=p.fin?"完":(p.due?"期":(isStart?"始":"追"));
+    var cls="post"+(p.taskId?" tdone":"")+(p.fin?" fin":"")+(isStart?" start":"");
+    var mark=p.fin||p.taskId?"完":(p.due?"期":(isStart?"始":"追"));
     var gap="";
     var idx=c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1});
     var pos=idx.map(function(x){return x.id}).indexOf(p.id);
@@ -359,9 +436,20 @@ function renderDetail(){
     h+='<li class="'+cls+'"><div class="dot" aria-hidden="true">'+mark+'</div><div class="body">'+
       '<div class="pmeta"><span class="d">'+fmtDate(p.at)+' '+fmtTime(p.at)+'</span>'+(p.month?'<span class="chip mchip">'+esc(shortMonth(p.month))+'</span>':'')+(p.due?'<span class="duepill">期限 '+fmtDue(p.due)+'</span>':'')+
       '<span class="gap">'+gap+'</span><button class="del" data-editpost="'+p.id+'">編集</button><button class="del" data-delpost="'+p.id+'">削除</button></div>'+
-      '<p class="text">'+esc(p.text)+'</p>'+(p.photos&&p.photos.length?'<div class="thumbs">'+p.photos.map(function(u,i){return '<button class="th" data-ph="'+p.id+':'+i+'" aria-label="写真を大きく見る"><img src="'+u+'" alt="添付写真"></button>'}).join("")+'</div>':'')+'</div></li>';
+      '<p class="text">'+esc(p.text)+'</p>'+(p.taskId?'<button class="del" data-undo="'+p.id+'">未完了に戻す</button>':'')+(p.photos&&p.photos.length?'<div class="thumbs">'+p.photos.map(function(u,i){return '<button class="th" data-ph="'+p.id+':'+i+'" aria-label="写真を大きく見る"><img src="'+u+'" alt="添付写真"></button>'}).join("")+'</div>':'')+(p.files&&p.files.length?'<div class="pdfs">'+p.files.map(function(f,i){return '<button class="pdfrow pdfopen" data-pdf="'+p.id+':'+i+'">📄 '+esc(f.name)+' <span class="stamp">'+fmtSize(f.size)+'</span></button>'}).join("")+'</div>':'')+'</div></li>';
   });
-  h+='</ol><div class="foot">一番下が最初の記録です。</div>';
+  h+='</ol>'+renderTodo(c);
+  h+='<div class="composer"><textarea id="draft" placeholder="追記する内容（例：11月分の請求を確認）" aria-label="追記の内容"></textarea>'+
+    '<div class="bar"><button class="btn primary small" data-act="post">追記する</button></div><details id="more"'+(view.pend.length||view.pendf.length||view.editAt||view.more?' open':'')+'><summary>写真・PDF・何月分</summary><div class="morebox"><div class="bar"><label class="duelab">完了期限（任意）<input type="date" id="due" aria-label="期限"></label>'+(c.due&&!c.closed?'<span class="stamp">現在の完了期限 '+fmtDue(c.due)+' <button class="del" data-act="clrdue">期限を外す</button></span>':'<span class="stamp">日付を入れて記録すると、期限もタイムラインに残ります</span>')+'</div>'+
+    '<div class="bar"><label class="btn small photobtn">写真を追加（撮影・選択）<input type="file" id="photo" accept="image/*" multiple hidden></label><span class="stamp">'+view.pend.length+'/4枚。自動で小さく保存します</span></div>'+
+    (view.pend.length?'<div class="thumbs">'+view.pend.map(function(u,i){return '<span class="th"><img src="'+u+'" alt="追加する写真"><button class="x" data-rmpend="'+i+'" aria-label="この写真をやめる">×</button></span>'}).join("")+'</div>':'')+
+    '<div class="bar"><label class="btn small photobtn">PDFを添付<input type="file" id="pdf1" accept="application/pdf,.pdf" multiple hidden></label><span class="stamp">'+view.pendf.length+'/'+PDF_N+'件。1件'+fmtSize(PDF_MAX)+'まで</span></div>'+
+    (view.pendf.length?'<div class="pdfs">'+pdfRows(view.pendf,"data-rmpf")+'</div>':'')+(view.fmsg?'<p class="fmsg">'+esc(view.fmsg)+'</p>':'')+
+    '<div class="bar"><label class="duelab">何月分<input type="month" id="mon" value="'+ymNow()+'" aria-label="何月分"></label>'+
+    (view.editAt?'<input type="datetime-local" id="at" value="'+toLocalInput(new Date())+'" aria-label="対応日時">':'<span class="stamp">日時は記録時に自動で入ります <button class="del" data-act="editat">変更する</button></span>')+
+    '</div></div></details></div>';
+  h+=acts;
+  h+='<div class="foot">経過は古い順（下が新しい）です。</div>';
   return h;
 }
 
@@ -373,16 +461,20 @@ function renderDlg(){
       return ks.length?'<span class="picks">'+ks.map(function(v){return '<button type="button" class="pick" data-pick="'+id+'|'+esc(v)+'">'+esc(v)+'</button>'}).join("")+'</span>':''}
     var dp=d.photos||[];var vv=d.vals||null;
     return '<div class="scrim" data-act="dlgclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="機械" data-stop="1">'+
-     '<h3>'+(c?'機械の情報を編集':'新しい機械')+'</h3>'+
-     '<label>機械名<input id="f-title" value="'+esc(vv?vv.title:(c?c.title:""))+'" placeholder="例：カードユニット 3号機"></label>'+
+     '<h3>'+(c?'基本情報を編集':'新しい機種')+'</h3>'+
+     '<label>機種名<input id="f-title" value="'+esc(vv?vv.title:(c?c.title:""))+'" placeholder="例：サンプル機種A"></label>'+
      '<label>メーカー名（入力すると次から候補に出ます）<input id="f-target" value="'+esc(vv?vv.target:(c?c.target:""))+'" list="targets" placeholder="例：○○製作所">'+picks("target","f-target")+'</label>'+
      '<datalist id="targets">'+uniq("target").map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist>'+
      '<label>担当（入力すると次から候補に出ます）<input id="f-contact" value="'+esc(vv?vv.contact:(c&&c.contact||""))+'" list="contacts" placeholder="例：山田さん">'+picks("contact","f-contact")+'</label>'+
      '<datalist id="contacts">'+uniq("contact").map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist>'+
-     '<label>概要<textarea id="f-summary" rows="3" placeholder="例：保守契約。月ごとの点検を追記で残す">'+esc(vv?vv.summary:(c&&c.summary||""))+'</textarea></label>'+
-     '<label>内容<textarea id="f-detail" rows="4" placeholder="機種・設置場所・状態など">'+esc(vv?vv.detail:(c&&c.detail||""))+'</textarea></label>'+
-     '<label>予定期限<input type="date" id="f-due" value="'+esc(vv?vv.due:(c?(c.due||""):""))+'"></label>'+
-     (c?'':'<div class="bar split"><label class="btn small photobtn" style="flex-direction:row">添付画像（撮影・選択）<input type="file" id="photo3" accept="image/*" multiple hidden></label><span class="stamp" style="font-size:12px;color:var(--mute)">'+dp.length+'/4枚。自動で小さく保存します</span></div>'+
+     '<label>導入開始月<input type="month" id="f-month" value="'+esc(vv?vv.newMonth:(c?(c.newMonth||""):ymNow()))+'"></label>'+
+     '<label>完了期限（すべての作業をいつまでに終えるか）<input type="date" id="f-due" value="'+esc(vv?vv.due:(c&&c.due||""))+'"></label>'+
+     '<div style="font-size:13px;color:var(--mute)">作業（チェックすると残りの作業に入ります）</div>'+taskRows(c,vv&&vv.tasks)+
+     (c&&c.summary?'':'<input type="hidden" id="f-summary" value="">')+(c&&c.summary?'<label>概要<textarea id="f-summary" rows="3" placeholder="例：保守契約。月ごとの点検を追記で残す">'+esc(vv?vv.summary:(c&&c.summary||""))+'</textarea></label>':'')+
+     '<label>備考<textarea id="f-detail" rows="3" placeholder="設置場所・状態など">'+esc(vv?vv.detail:(c&&c.detail||""))+'</textarea></label>'+
+
+     (c?'':'<div class="bar split"><label class="btn small photobtn" style="flex-direction:row">PDFを添付<input type="file" id="pdf3" accept="application/pdf,.pdf" multiple hidden></label><span class="stamp" style="font-size:12px;color:var(--mute)">'+(d.files||[]).length+'/'+PDF_N+'件。1件'+fmtSize(PDF_MAX)+'まで</span></div>'+((d.files||[]).length?'<div class="pdfs">'+pdfRows(d.files,"data-rmcf")+'</div>':'')+(view.fmsg?'<p class="fmsg">'+esc(view.fmsg)+'</p>':'')+
+       '<div class="bar split"><label class="btn small photobtn" style="flex-direction:row">添付画像（撮影・選択）<input type="file" id="photo3" accept="image/*" multiple hidden></label><span class="stamp" style="font-size:12px;color:var(--mute)">'+dp.length+'/4枚。自動で小さく保存します</span></div>'+
        (dp.length?'<div class="thumbs">'+dp.map(function(u,i){return '<span class="th"><img src="'+u+'" alt="添付画像"><button class="x" data-rmcp="'+i+'" aria-label="この写真を外す">×</button></span>'}).join("")+'</div>':''))+
      '<div class="bar"><button class="btn" data-act="dlgclose">やめる</button><button class="btn primary" data-act="casesave">保存</button></div></div></div>';
   }
@@ -408,6 +500,8 @@ function renderDlg(){
      '<label>期限（空にすると、この記録の期限を取り消します）<input type="date" id="pe-due" value="'+esc(d.due)+'"></label>'+
      '<div class="bar split"><label class="btn small photobtn" style="flex-direction:row">写真を追加<input type="file" id="photo2" accept="image/*" multiple hidden></label><span class="stamp" style="font-size:12px;color:var(--mute)">'+d.photos.length+'/4枚</span></div>'+
      (d.photos.length?'<div class="thumbs">'+d.photos.map(function(u,i){return '<span class="th"><img src="'+u+'" alt="添付写真"><button class="x" data-rmpe="'+i+'" aria-label="この写真を外す">×</button></span>'}).join("")+'</div>':'')+
+     '<div class="bar split"><label class="btn small photobtn" style="flex-direction:row">PDFを追加<input type="file" id="pdf2" accept="application/pdf,.pdf" multiple hidden></label><span class="stamp" style="font-size:12px;color:var(--mute)">'+(d.files||[]).length+'/'+PDF_N+'件</span></div>'+
+     ((d.files||[]).length?'<div class="pdfs">'+pdfRows(d.files,"data-rmpf2")+'</div>':'')+(view.fmsg?'<p class="fmsg">'+esc(view.fmsg)+'</p>':'')+
      '<div class="bar split"><button class="btn" data-act="pedel">この記録を削除</button><span style="display:flex;gap:8px"><button class="btn" data-act="dlgclose">やめる</button><button class="btn primary" data-act="pesave">保存</button></span></div></div></div>';
   }
   if(d.type==="postdel"){
@@ -437,6 +531,12 @@ function renderDlg(){
   }
   return "";
 }
+function reopenTask(c,pid){c.posts.forEach(function(p){if(p.id===pid&&p.taskId)(c.tasks||[]).forEach(function(x){if(x.id===p.taskId)x.done=""})})}
+function syncAuto(c){
+  var has=(c.tasks||[]).length,open=openTasks(c).length,auto=c.posts.filter(function(p){return p.auto});
+  if(has&&!open&&!c.closed){var at=new Date(Date.now()+1).toISOString();c.posts.push({id:uid(),at:at,kind:"全完了",auto:true,fin:true,text:"すべての作業が完了しました。"});c.closed=at}
+  else if(open&&auto.length){c.posts=c.posts.filter(function(p){return !p.auto});c.closed=null}
+}
 function recalcDue(c){
   var cur="";
   c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1}).forEach(function(p){if(p.due)cur=p.due;else if(p.undue)cur=""});
@@ -454,7 +554,7 @@ function addPhotosDlg(files){
     shrink(list.shift(),function(u){if(u&&view.dlg)view.dlg.photos.push(u);next()});
   })();
 }
-function syncCaseDlg(){var d=view.dlg;if(!d||d.type!=="case")return;var g=function(i){var e=document.getElementById(i);return e?e.value:""};d.vals={title:g("f-title"),target:g("f-target"),contact:g("f-contact"),summary:g("f-summary"),detail:g("f-detail"),due:g("f-due")}}
+function syncCaseDlg(){var d=view.dlg;if(!d||d.type!=="case")return;var g=function(i){var e=document.getElementById(i);return e?e.value:""};d.vals={title:g("f-title"),target:g("f-target"),contact:g("f-contact"),summary:g("f-summary"),detail:g("f-detail"),due:g("f-due"),newMonth:g("f-month"),tasks:readTasks()}}
 function addPhotosCase(files){
   var list=Array.prototype.slice.call(files);view.dlg.photos=view.dlg.photos||[];
   (function next(){
@@ -466,12 +566,13 @@ function uniq(f){var s={},o=[];cases.forEach(function(c){var v=c[f];if(v&&!s[v])
 
 /* ===== Excel用の書き出し（案件1件＝1シート分の表） ===== */
 function caseAoa(c){
-  var rows=[["機械名",c.title],["メーカー名",c.target||""],["担当",c.contact||""],["概要",c.summary||""],["内容",c.detail||""],["予定期限",c.due?fmtDue(c.due):""],["登録日",fmtDate(c.created)],
-    ["状態",c.closed?"完了":"使用中"],["完了日",c.closed?fmtDate(c.closed):""],[]];
+  var rows=[["機種名",c.title],["導入開始月",ymShort(c.newMonth)],["メーカー名",c.target||""],["担当",c.contact||""],["概要",c.summary||""],["内容",c.detail||""],["完了期限",c.due?fmtDue(c.due):""],["登録日",fmtDate(c.created)],
+    ["状態",c.closed?"完了":"作業中"],["完了日",c.closed?fmtDate(c.closed):""],[]];
+  if((c.tasks||[]).length){rows.push(["作業","期限","状態","完了日","番号・リスト"]);c.tasks.forEach(function(t){rows.push([t.name,t.due?fmtDue(t.due):"",t.done?"完了":"未完了",t.done?fmtDate(t.done):"",t.note||""])});rows.push([])}
   var hr=rows.length;
   rows.push(["No","記録日","時刻","何月分","前回からの日数","期限","内容"]);
   var ps=c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1});
-  ps.forEach(function(p,i){rows.push([i+1,fmtDate(p.at),fmtTime(p.at),p.month?fmtMonth(p.month):"",i?daysBetween(ps[i-1].at,p.at):"",p.due?fmtDue(p.due):"",p.text+(p.photos&&p.photos.length?"（写真"+p.photos.length+"枚）":"")])});
+  ps.forEach(function(p,i){rows.push([i+1,fmtDate(p.at),fmtTime(p.at),p.month?fmtMonth(p.month):"",i?daysBetween(ps[i-1].at,p.at):"",p.due?fmtDue(p.due):"",p.text+(p.photos&&p.photos.length?"（写真"+p.photos.length+"枚）":"")+(p.files&&p.files.length?"（PDF"+p.files.length+"件："+p.files.map(function(f){return f.name}).join("、")+"）":"")])});
   return {rows:rows,hr:hr};
 }
 function exportCase(c){
@@ -525,12 +626,12 @@ function sheetName(c,used){
 function buildXlsx(list,withIndex){
   var used={},sheets=[];
   if(withIndex){
-    var ir=[["機械名","メーカー名","担当","概要","予定期限","状態","登録日","記録数"]];
-    list.forEach(function(c){ir.push([c.title,c.target||"",c.contact||"",c.summary||"",c.due?fmtDue(c.due):"",c.closed?"完了":"使用中",fmtDate(c.created),c.posts.length])});
+    var ir=[["機種名","メーカー名","担当","導入開始月","残りの作業","次の期限","状態","登録日"]];
+    list.forEach(function(c){ir.push([c.title,c.target||"",c.contact||"",ymShort(c.newMonth),openTasks(c).map(function(t){return t.name}).join("、"),nextDue(c)?fmtDue(nextDue(c)):"",c.closed?"完了":"作業中",fmtDate(c.created)])});
     used["一覧"]=1;
-    sheets.push({name:"一覧",xml:sheetXml(ir,[26,18,12,36,12,8,16,8],function(r){return r===0?1:0})});
-    var hr2=[["機械名","メーカー名","担当","記録日","時刻","何月分","期限","内容"]];
-    list.forEach(function(c){c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1}).forEach(function(p){hr2.push([c.title,c.target||"",c.contact||"",fmtDate(p.at),fmtTime(p.at),p.month?fmtMonth(p.month):"",p.due?fmtDue(p.due):"",p.text+(p.photos&&p.photos.length?"（写真"+p.photos.length+"枚）":"")])})});
+    sheets.push({name:"一覧",xml:sheetXml(ir,[26,18,12,16,36,12,8,16],function(r){return r===0?1:0})});
+    var hr2=[["機種名","メーカー名","担当","記録日","時刻","何月分","期限","内容"]];
+    list.forEach(function(c){c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1}).forEach(function(p){hr2.push([c.title,c.target||"",c.contact||"",fmtDate(p.at),fmtTime(p.at),p.month?fmtMonth(p.month):"",p.due?fmtDue(p.due):"",p.text+(p.photos&&p.photos.length?"（写真"+p.photos.length+"枚）":"")+(p.files&&p.files.length?"（PDF"+p.files.length+"件："+p.files.map(function(f){return f.name}).join("、")+"）":"")])})});
     used["履歴一覧"]=1;
     sheets.push({name:"履歴一覧",xml:sheetXml(hr2,[26,18,12,16,8,12,12,60],function(r,ci){return r===0?1:(ci===7?3:0)})});
   }
@@ -584,20 +685,23 @@ app.addEventListener("change",function(e){
     fr.readAsText(rf);return}
   if(e.target.id==="photo"){var fl=e.target.files;if(fl&&fl.length)addPhotos(fl);return}
   if(e.target.id==="photo3"){var fl3=e.target.files;if(fl3&&fl3.length){syncCaseDlg();addPhotosCase(fl3)}return}
+  if(e.target.id==="pdf1"){var g1=e.target.files;if(g1&&g1.length){var dr=document.getElementById("draft");view.draftKeep=dr?dr.value:"";addPdfs(g1,view.pendf,function(){render()})}e.target.value="";return}
+  if(e.target.id==="pdf3"){var g3=e.target.files;if(g3&&g3.length){syncCaseDlg();addPdfs(g3,view.dlg.files=view.dlg.files||[],function(){render()})}e.target.value="";return}
+  if(e.target.id==="pdf2"){var g2=e.target.files;if(g2&&g2.length){syncPostDlg();addPdfs(g2,view.dlg.files=view.dlg.files||[],function(){render()})}e.target.value="";return}
   if(e.target.id==="photo2"){var fl2=e.target.files;if(fl2&&fl2.length){syncPostDlg();addPhotosDlg(fl2)}return}
   var r=e.target.getAttribute&&e.target.getAttribute("data-ren");if(!r)return;
   var pr=r.split(":");var arr=settings[pr[0]],i=+pr[1],old=arr[i],nv=e.target.value.trim();
   if(!nv||(arr.indexOf(nv)>=0&&nv!==old)){e.target.value=old;return}
   arr[i]=nv;
   if(pr[0]==="cats")cases.forEach(function(c){if(c.cat===old)c.cat=nv});
-  else cases.forEach(function(c){c.posts.forEach(function(p){if(p.kind===old)p.kind=nv})});
+  else if(pr[0]==="taskTypes")cases.forEach(function(c){(c.tasks||[]).forEach(function(t){if(t.name===old)t.name=nv})});
   if(view.catf===old)view.catf=nv;
   save();render();
 });
 app.addEventListener("click",function(e){
   var t=e.target;
   if(t.closest&&t.closest("[data-stop]")&&!t.closest("[data-act]")){return}
-  var o=t.closest("[data-open]");if(o){view.name="detail";view.id=o.getAttribute("data-open");view.editAt=false;view.pend=[];render();window.scrollTo(0,0);return}
+  var o=t.closest("[data-open]");if(o){view.name="detail";view.id=o.getAttribute("data-open");view.editAt=false;view.pend=[];view.pendf=[];view.fmsg="";render();window.scrollTo(0,0);return}
   var bg=t.closest("[data-bg]");if(bg){settings.theme=bg.getAttribute("data-bg");save();applyTheme();render();return}
   var rp0=t.closest("[data-rmpend]");if(rp0){view.pend.splice(+rp0.getAttribute("data-rmpend"),1);render();return}
   var ph=t.closest("[data-ph]");if(ph){view.dlg={type:"photo",ref:ph.getAttribute("data-ph")};render();return}
@@ -612,12 +716,19 @@ app.addEventListener("click",function(e){
   var f=t.closest("[data-filter]");if(f){view.filter=f.getAttribute("data-filter");render();return}
   var pk=t.closest("[data-pick]");if(pk){var pp=pk.getAttribute("data-pick").split("|");var pi=document.getElementById(pp[0]);if(pi){pi.value=pp.slice(1).join("|");pi.focus()}return}
   var rcp=t.closest("[data-rmcp]");if(rcp){syncCaseDlg();view.dlg.photos.splice(+rcp.getAttribute("data-rmcp"),1);render();return}
+  var rpf=t.closest("[data-rmpf]");if(rpf){view.pendf.splice(+rpf.getAttribute("data-rmpf"),1);view.fmsg="";render();return}
+  var rcf=t.closest("[data-rmcf]");if(rcf){syncCaseDlg();view.dlg.files.splice(+rcf.getAttribute("data-rmcf"),1);view.fmsg="";render();return}
+  var rpf2=t.closest("[data-rmpf2]");if(rpf2){syncPostDlg();view.dlg.files.splice(+rpf2.getAttribute("data-rmpf2"),1);view.fmsg="";render();return}
+  var opf=t.closest("[data-pdf]");if(opf){var pa=opf.getAttribute("data-pdf").split(":");var cc0=find(view.id),fp0=null;cc0.posts.forEach(function(p){if(p.id===pa[0]&&p.files)fp0=p.files[+pa[1]]});if(fp0)pdfOpen(fp0);return}
   var rpe=t.closest("[data-rmpe]");if(rpe){syncPostDlg();view.dlg.photos.splice(+rpe.getAttribute("data-rmpe"),1);render();return}
   var ep=t.closest("[data-editpost]");if(ep){
     var ce=find(view.id);var pe=null;ce.posts.forEach(function(x){if(x.id===ep.getAttribute("data-editpost"))pe=x});
     if(!pe)return;
-    view.dlg={type:"post",id:pe.id,text:pe.text,month:pe.month||"",at:toLocalInput(new Date(pe.at)),due:pe.due||"",photos:(pe.photos||[]).slice()};
+    view.dlg={type:"post",id:pe.id,text:pe.text,month:pe.month||"",at:toLocalInput(new Date(pe.at)),due:pe.due||"",photos:(pe.photos||[]).slice(),files:(pe.files||[]).slice()};
     render();return}
+  var dn=t.closest("[data-done]");if(dn){var cd=find(view.id);var tk=(cd.tasks||[]).filter(function(x){return x.id===dn.getAttribute("data-done")})[0];
+    if(tk&&!tk.done){var at0=nowIso();tk.done=at0;cd.posts.push({id:uid(),at:at0,kind:"作業完了",taskId:tk.id,text:tk.name+" 完了"+(tk.note?"\n"+noteLabel(tk.name)+"："+tk.note:"")});syncAuto(cd);save();render()}return}
+  var un=t.closest("[data-undo]");if(un){var cu=find(view.id);var uid0=un.getAttribute("data-undo");reopenTask(cu,uid0);cu.posts=cu.posts.filter(function(p){return p.id!==uid0});syncAuto(cu);save();render();return}
   var dp=t.closest("[data-delpost]");if(dp){
     var c=find(view.id);var pid=dp.getAttribute("data-delpost");
     if(c.posts.length<=1){view.dlg={type:"msg",text:"記録が1件だけの機械では、この記録は削除できません。"};render();return}
@@ -633,13 +744,14 @@ app.addEventListener("click",function(e){
     syncPostDlg();var dd=view.dlg;var cp=find(view.id);var tp=null;cp.posts.forEach(function(x){if(x.id===dd.id)tp=x});
     if(!tp){view.dlg=null;render();return}
     var nt=dd.text.trim();
-    if(!nt&&!dd.photos.length&&!dd.due){document.getElementById("pe-text").focus();return}
+    if(!nt&&!dd.photos.length&&!(dd.files&&dd.files.length)&&!dd.due){document.getElementById("pe-text").focus();return}
     if(!nt)nt=tp.text;
     if(!dd.at){document.getElementById("pe-at").focus();return}
     var oldAt=tp.at,oldDue=tp.due||"";
     tp.text=nt;if(dd.month)tp.month=dd.month;else delete tp.month;tp.at=new Date(dd.at).toISOString();
     if(dd.due)tp.due=dd.due;else delete tp.due;
     if(dd.photos.length)tp.photos=dd.photos.slice();else delete tp.photos;
+    if(dd.files&&dd.files.length)tp.files=dd.files.slice();else delete tp.files;
     if(tp.fin&&cp.closed&&oldAt===cp.closed)cp.closed=tp.at;
     if(oldDue!==(tp.due||"")||oldAt!==tp.at)recalcDue(cp);
     view.dlg=null;save();render();return}
@@ -647,9 +759,9 @@ app.addEventListener("click",function(e){
     if(cq.posts.length<=1){view.dlg={type:"msg",text:"記録が1件だけの機械では、この記録は削除できません。"};render();return}
     view.dlg={type:"postdel",id:view.dlg.id};render();return}
   if(act==="pedelyes"){var cr=find(view.id);var did=view.dlg.id;
-    cr.posts=cr.posts.filter(function(p){return p.id!==did});recalcDue(cr);view.dlg=null;save();render();return}
-  if(act==="back"){view.name="list";view.editAt=false;view.pend=[];render();return}
-  if(act==="new"){view.dlg={type:"case",id:null,photos:[]};render();return}
+    reopenTask(cr,did);cr.posts=cr.posts.filter(function(p){return p.id!==did});syncAuto(cr);recalcDue(cr);view.dlg=null;save();render();return}
+  if(act==="back"){view.name="list";view.editAt=false;view.pend=[];view.pendf=[];view.fmsg="";render();return}
+  if(act==="new"){view.fmsg="";view.dlg={type:"case",id:null,photos:[],files:[]};render();return}
   if(act==="edit"){view.dlg={type:"case",id:view.id};render();return}
   if(act==="editat"){view.editAt=true;render();return}
   if(act==="casesave"){
@@ -658,18 +770,18 @@ app.addEventListener("click",function(e){
     var target=document.getElementById("f-target").value.trim(),contact=document.getElementById("f-contact").value.trim();
     var summary=document.getElementById("f-summary").value.trim(),detail=document.getElementById("f-detail").value.trim(),dueN=document.getElementById("f-due").value;
     if(view.dlg.id){
-      var c0=find(view.dlg.id);c0.title=title;c0.target=target;c0.contact=contact;c0.summary=summary;c0.detail=detail;
+      var c0=find(view.dlg.id);c0.title=title;c0.newMonth=document.getElementById("f-month").value;applyTasks(c0,readTasks());syncAuto(c0);c0.target=target;c0.contact=contact;c0.summary=summary;c0.detail=detail;
       if((c0.due||"")!==dueN){
-        if(dueN)c0.posts.push({id:uid(),at:nowIso(),kind:"期限",text:"予定期限を "+fmtDue(dueN)+" に設定しました。",due:dueN});
-        else c0.posts.push({id:uid(),at:nowIso(),kind:"期限",text:"予定期限を外しました。",undue:true});
+        if(dueN)c0.posts.push({id:uid(),at:nowIso(),kind:"期限",text:"完了期限を "+fmtDue(dueN)+" に設定しました。",due:dueN});
+        else c0.posts.push({id:uid(),at:nowIso(),kind:"期限",text:"完了期限を外しました。",undue:true});
         recalcDue(c0);
       }
     }else{
-      var now=nowIso();var fp={id:uid(),at:now,kind:"登録",month:ymNow(),text:"機械を登録しました。"};
+      var now=nowIso();var fp={id:uid(),at:now,kind:"登録",month:ymNow(),text:"機種を登録しました。"};
       if(dueN)fp.due=dueN;
-      var ph0=(view.dlg.photos||[]).slice();if(ph0.length)fp.photos=ph0;
-      var nc={id:uid(),title:title,target:target,contact:contact,summary:summary,detail:detail,created:now,closed:null,due:dueN||"",posts:[fp]};
-      cases.push(nc);view.id=nc.id;view.name="detail";
+      var ph0=(view.dlg.photos||[]).slice();if(ph0.length)fp.photos=ph0;var pf0=(view.dlg.files||[]).slice();if(pf0.length)fp.files=pf0;
+      var nc={id:uid(),title:title,newMonth:document.getElementById("f-month").value,target:target,contact:contact,summary:summary,detail:detail,created:now,closed:null,due:dueN||"",posts:[fp]};
+      applyTasks(nc,readTasks());cases.push(nc);view.id=nc.id;view.name="detail";
     }
     view.dlg=null;save();render();return}
   if(act==="copycase"){copyText(exportCase(find(view.id)),a);return}
@@ -700,22 +812,23 @@ app.addEventListener("click",function(e){
   var c=find(view.id);
   if(act==="post"){
     var ta=document.getElementById("draft");var text=ta.value.trim();var dueV=document.getElementById("due").value;
-    if(!text&&!dueV&&!view.pend.length){ta.focus();return}
-    if(!text)text=dueV?"予定期限を "+fmtDue(dueV)+" に設定しました。":"写真を追加しました。";
+    if(!text&&!dueV&&!view.pend.length&&!view.pendf.length){ta.focus();return}
+    if(!text)text=dueV?"完了期限を "+fmtDue(dueV)+" に設定しました。":(view.pendf.length&&!view.pend.length?"PDFを添付しました。":"写真を追加しました。");
     var atEl=document.getElementById("at");var at=atEl&&atEl.value?new Date(atEl.value).toISOString():nowIso();
     var monS=document.getElementById("mon").value;var np={id:uid(),at:at,kind:"追記",text:text};if(monS)np.month=monS;
     if(dueV){np.due=dueV;c.due=dueV}
     if(view.pend.length){np.photos=view.pend.slice();view.pend=[]}
+    if(view.pendf.length){np.files=view.pendf.slice();view.pendf=[]}
     c.posts.push(np);
     view.editAt=false;save();render();return}
-  if(act==="clrdue"){c.due="";c.posts.push({id:uid(),at:nowIso(),kind:"その他",text:"予定期限を外しました。",undue:true});save();render();return}
+  if(act==="clrdue"){c.due="";c.posts.push({id:uid(),at:nowIso(),kind:"その他",text:"完了期限を外しました。",undue:true});save();render();return}
   if(act==="close"){
     var ta2=document.getElementById("draft");var t2=ta2&&ta2.value.trim();
     var now2=nowIso();
     c.posts.push({id:uid(),at:now2,kind:"その他",text:t2||"完了にしました。",fin:true});
     c.closed=now2;save();render();return}
   if(act==="reopen"){
-    c.closed=null;c.posts.push({id:uid(),at:nowIso(),kind:"再開",text:"使用中に戻しました。"});save();render();return}
+    c.closed=null;c.posts.push({id:uid(),at:nowIso(),kind:"再開",text:"作業中に戻しました。"});save();render();return}
   if(act==="delcase"){view.dlg={type:"confirm"};render();return}
   if(act==="delcaseyes"){
     cases=cases.filter(function(x){return x.id!==c.id});view.dlg=null;view.name="list";save();render();return}
