@@ -193,6 +193,12 @@ header.top h1{font-size:15px}.ver{font-size:10px}.back{padding:4px 10px;font-siz
 /* iPhoneの入力欄は16px未満だと自動で拡大するため */
 input:not([type=checkbox]),select,textarea{font-size:16px!important}
 .composer .duelab:has(#due),#due~.stamp,.composer .bar:has(#due){display:none}
+.sale{border-top:1px solid var(--line);padding-top:4px;display:flex;flex-direction:column;gap:4px}.sales{display:flex;flex-direction:column;gap:6px}
+.s3{display:grid;grid-template-columns:1fr 1.6fr 1.6fr;gap:4px}.s3 input{width:100%;min-width:0}.sale .del{align-self:flex-end}.s2{display:grid;grid-template-columns:1fr 1fr;gap:4px}.s2 input{width:100%;min-width:0}
+.chks{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.sheet .chk{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;color:var(--ink)}
+.sheet .chk input{width:18px;height:18px;padding:0;flex:none}.chk:has(input:checked){border-color:var(--accent);background:var(--panel);font-weight:700}
+.tkh{font-size:13px;font-weight:700;width:100%}.tk[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -200,11 +206,11 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
 
 <script>
 /* ===== 版数 ===== */
-var APP_VERSION="v0.4";
+var APP_VERSION="v0.5";
 var APP_DATE="2026-12-23";
 
 /* ===== 設定 ===== */
-var DEFAULT_SETTINGS={theme:"white",photoMax:640,taskTypes:["新台枠リスト","下取りリスト","リユース返却発送"]};
+var DEFAULT_SETTINGS={theme:"white",photoMax:640,taskTypes:["新台枠リスト","下取りリスト","リユース返却発送","中古販売"]};
 function ymNow(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)}
 function fmtMonth(m){if(!m)return "";var a=m.split("-");return a[0]+"年"+(+a[1])+"月分"}
 function shortMonth(m){if(!m)return "";return (+m.split("-")[1])+"月分"}
@@ -246,6 +252,11 @@ function idbOpen(){
 }
 function idbGet(){return idbOpen().then(function(db){return new Promise(function(res,rej){var q=db.transaction("kv").objectStore("kv").get("state");q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
 function idbPut(v){return idbOpen().then(function(db){return new Promise(function(res,rej){var t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,"state");t.oncomplete=function(){res()};t.onerror=function(){rej(t.error)};t.onabort=function(){rej(t.error)}})})}
+function migrate(){
+  if(settings.mig5)return;
+  var t=(settings.taskTypes||[]).slice();["中古販売"].forEach(function(n){if(t.indexOf(n)<0)t.push(n)});
+  settings.taskTypes=t;settings.mig5=true;
+}
 function applyState(o){cases=o.cases||[];if(o.settings)settings=Object.assign({},DEFAULT_SETTINGS,o.settings)}
 function load(cb){
   idbGet().then(function(o){if(o)applyState(o);cb()},function(){try{var r=localStorage.getItem(LSK);if(r)applyState(JSON.parse(r))}catch(e){}cb()});
@@ -303,19 +314,44 @@ function openTasks(c){return (c.tasks||[]).filter(function(t){return !t.done})}
 function nextDue(c){if(c.due)return c.due;var a=openTasks(c).map(function(t){return t.due}).filter(Boolean).sort();return a[0]||""}
 function noteLabel(n){return n.indexOf("新台枠")>=0?"新台枠番号":(n.indexOf("下取")>=0?"下取り内容":"メモ")}
 function ymShort(m){if(!m)return "";var a=m.split("-");return a[0]+"年"+(+a[1])+"月分"}
+function isSales(n){return n.indexOf("中古販売")>=0}
+function yen(v){return v===""||v==null?"":Number(v).toLocaleString("ja-JP")+"円"}
+function num(v){v=String(v||"").replace(/[０-９]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-65248)}).replace(/[^0-9]/g,"");return v===""?"":Number(v)}
+function saleText(x){return [x.store?"撤去 "+x.store:"",x.vendor,x.model,x.count!==""?x.count+"台":"",x.price!==""?"単価 "+yen(x.price):"",x.total!==""?"売却 "+yen(x.total):"",x.pickup?"回収 "+fmtDue(x.pickup):"",x.handover?"引渡し "+fmtDue(x.handover):""].filter(Boolean).join(" ／ ")}
+function salesOf(c){var o=[];(c.tasks||[]).forEach(function(t){(t.sales||[]).forEach(function(x){o.push(x)})});return o}
+function vendors(){var s={},o=[];cases.forEach(function(c){salesOf(c).forEach(function(x){if(x.vendor&&!s[x.vendor]){s[x.vendor]=1;o.push(x.vendor)}})});return o}
+function stores(){var s={},o=[];cases.forEach(function(c){salesOf(c).forEach(function(x){if(x.store&&!s[x.store]){s[x.store]=1;o.push(x.store)}})});return o}
+function saleRow(x,model){
+  x=x||{vendor:"",model:model||"",count:"",price:"",total:""};
+  function f(cls,label,val,extra){return '<label>'+label+'<input class="'+cls+'" value="'+esc(val)+'" '+(extra||'')+'></label>'}
+  return '<div class="sale">'+f("s-store","撤去店舗",x.store||"",'list="stores"')+f("s-vendor","業者名",x.vendor,'list="vendors"')+f("s-model","機種名",x.model)+
+    '<div class="s3">'+f("s-count","台数",x.count,'inputmode="numeric"')+f("s-price","金額（1台）",x.price,'inputmode="numeric"')+f("s-total","売却金額",x.total,'inputmode="numeric"')+'</div>'+
+    '<div class="s2">'+f("s-pickup","回収日",x.pickup||"",'type="date"')+f("s-handover","引渡し日",x.handover||"",'type="date"')+'</div>'+
+    '<button type="button" class="del" data-rmsale="1">この明細を外す</button></div>';
+}
+function salesBody(t,model){
+  var list=t&&t.sales&&t.sales.length?t.sales:[null];
+  return '<div class="sales">'+list.map(function(x){return saleRow(x,model)}).join("")+'</div><button type="button" class="btn small" data-addsale="1">＋ 明細を追加</button>'+
+    '<datalist id="stores">'+stores().map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist>'+
+    '<datalist id="vendors">'+vendors().map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist>';
+}
+function readSales(e){return Array.prototype.map.call(e.querySelectorAll(".sale"),function(r){var g=function(k){return r.querySelector(".s-"+k).value.trim()};return{store:g("store"),pickup:g("pickup"),handover:g("handover"),vendor:g("vendor"),model:g("model"),count:num(g("count")),price:num(g("price")),total:num(g("total"))}})}
 function taskRows(c,vals){
   var names=(settings.taskTypes||[]).slice();((c&&c.tasks)||[]).forEach(function(t){if(names.indexOf(t.name)<0)names.push(t.name)});
-  return names.map(function(n,i){
+  var chips="",secs="";
+  names.forEach(function(n,i){
     var t=vals?vals.filter(function(x){return x.name===n})[0]:((c&&c.tasks)||[]).filter(function(x){return x.name===n})[0];
     var on=vals?!!(t&&t.on):!!t;
-    return '<div class="tk" data-task="'+esc(n)+'"><input type="checkbox" id="tk'+i+'"'+(on?' checked':'')+'><label for="tk'+i+'">'+esc(n)+(t&&t.done?'（完了済み）':'')+'</label><div class="tkbody">'+
+    chips+='<label class="chk"><input type="checkbox" id="tk'+i+'" data-chk="1"'+(on?' checked':'')+'><span>'+esc(n)+(t&&t.done?'（済）':'')+'</span></label>';
+    secs+='<div class="tk" data-task="'+esc(n)+'" data-for="tk'+i+'"'+(on?'':' hidden')+'><div class="tkh">'+esc(n)+'</div><div class="tkbody">'+
       '<label>期限<input type="date" class="tkdue" value="'+esc(t&&t.due||"")+'"></label>'+
-      '<label>'+noteLabel(n)+'<textarea class="tknote" rows="2">'+esc(t&&t.note||"")+'</textarea></label></div></div>';
-  }).join("");
+      (isSales(n)?salesBody(t,c?c.title:""):'')+'<label>'+noteLabel(n)+'<textarea class="tknote" rows="2">'+esc(t&&t.note||"")+'</textarea></label></div></div>';
+  });
+  return '<div class="chks">'+chips+'</div>'+secs;
 }
-function readTasks(){return Array.prototype.map.call(document.querySelectorAll(".tk"),function(e){return{name:e.getAttribute("data-task"),on:e.querySelector("input[type=checkbox]").checked,due:e.querySelector(".tkdue").value,note:e.querySelector(".tknote").value.trim()}})}
+function readTasks(){return Array.prototype.map.call(document.querySelectorAll(".tk"),function(e){return{name:e.getAttribute("data-task"),on:document.getElementById(e.getAttribute("data-for")).checked,due:e.querySelector(".tkdue").value,note:e.querySelector(".tknote").value.trim(),sales:readSales(e)}})}
 function applyTasks(c,list){
-  c.tasks=list.filter(function(x){return x.on}).map(function(x){var o=(c.tasks||[]).filter(function(t){return t.name===x.name})[0];return{id:o?o.id:uid(),name:x.name,due:x.due,note:x.note,done:o?o.done:""}});
+  c.tasks=list.filter(function(x){return x.on}).map(function(x){var o=(c.tasks||[]).filter(function(t){return t.name===x.name})[0];return{id:o?o.id:uid(),name:x.name,due:x.due,note:x.note,done:o?o.done:"",sales:(x.sales||[]).filter(function(r){return r.store||r.pickup||r.handover||r.vendor||r.count!==""||r.price!==""||r.total!==""}).map(function(r){if(!r.model)r.model=c.title;return r})}});
 }
 function renderTodo(c){
   var open=openTasks(c).sort(function(a,b){return (a.due||"9999")<(b.due||"9999")?-1:1});
@@ -344,7 +380,7 @@ function render(){
 function renderList(){
   var q=view.q.trim().toLowerCase();
   var base=cases.filter(function(c){
-        if(q){var hay=(c.title+" "+(c.tasks||[]).map(function(t){return t.name+" "+t.note}).join(" ")+" "+ymShort(c.newMonth)+" "+(c.target||"")+" "+(c.contact||"")+" "+(c.summary||"")+" "+(c.detail||"")+" "+c.posts.map(function(p){return p.text+" "+fmtMonth(p.month)}).join(" ")).toLowerCase();if(hay.indexOf(q)<0)return false}
+        if(q){var hay=(c.title+" "+(c.tasks||[]).map(function(t){return t.name+" "+t.note+" "+(t.sales||[]).map(saleText).join(" ")}).join(" ")+" "+ymShort(c.newMonth)+" "+(c.target||"")+" "+(c.contact||"")+" "+(c.summary||"")+" "+(c.detail||"")+" "+c.posts.map(function(p){return p.text+" "+fmtMonth(p.month)}).join(" ")).toLowerCase();if(hay.indexOf(q)<0)return false}
     return true;
   });
   var nDoing=base.filter(function(c){return !c.closed}).length;
@@ -419,7 +455,7 @@ function renderDetail(){
     '<span>メーカー <b>'+esc(c.target||"未設定")+'</b></span>'+(c.contact?'<span>担当 <b>'+esc(c.contact)+'</b></span>':'')+
     '<span>登録日 <b>'+fmtDate(c.created)+'</b></span>'+
     (c.closed?'<span>完了日 <b>'+fmtDate(c.closed)+'</b></span><span>対応期間 <b>'+(daysBetween(c.created,c.closed)+1)+'日</b></span>':'<span>経過 <b>'+(daysBetween(c.created,nowIso())+1)+'日目</b></span>')+(c.due&&!c.closed?'<span class="duef '+dueClass(c.due)+'">期限 <b>'+fmtDue(c.due)+'</b>（'+dueLabel(c.due)+'）</span>':'')+
-    '</div>'+(c.summary?'<div class="blk"><b>概要</b><p>'+esc(c.summary)+'</p></div>':'')+(c.detail?'<div class="blk"><b>備考</b><p>'+esc(c.detail)+'</p></div>':'')+'<div class="actions"><button class="btn small" data-act="edit">基本情報を編集</button></div></div>';
+    '</div>'+(c.summary?'<div class="blk"><b>概要</b><p>'+esc(c.summary)+'</p></div>':'')+(salesOf(c).length?'<div class="blk"><b>中古販売</b>'+salesOf(c).map(function(x){return '<p>'+esc(saleText(x))+'</p>'}).join("")+'</div>':'')+(c.detail?'<div class="blk"><b>備考</b><p>'+esc(c.detail)+'</p></div>':'')+'<div class="actions"><button class="btn small" data-act="edit">基本情報を編集</button></div></div>';
   var acts='<div class="actions">'+
     (c.closed?'<button class="btn" data-act="reopen">再開する</button>':'<button class="btn ok" data-act="close">完了にする</button>')+
     '<button class="btn" data-act="xlsxcase">Excelで保存</button><button class="btn" data-act="copycase">Excel用にコピー</button><button class="btn" data-act="delcase">機種を削除</button></div></div>';
@@ -462,6 +498,8 @@ function renderDlg(){
     var dp=d.photos||[];var vv=d.vals||null;
     return '<div class="scrim" data-act="dlgclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="機械" data-stop="1">'+
      '<h3>'+(c?'基本情報を編集':'新しい機種')+'</h3>'+
+     '<div style="font-size:13px;color:var(--mute)">作業を選ぶ（チェックした項目の入力欄が下に出ます）</div>'+taskRows(c,vv&&vv.tasks)+
+     '<div class="tkh">基本情報</div>'+
      '<label>機種名<input id="f-title" value="'+esc(vv?vv.title:(c?c.title:""))+'" placeholder="例：サンプル機種A"></label>'+
      '<label>メーカー名（入力すると次から候補に出ます）<input id="f-target" value="'+esc(vv?vv.target:(c?c.target:""))+'" list="targets" placeholder="例：○○製作所">'+picks("target","f-target")+'</label>'+
      '<datalist id="targets">'+uniq("target").map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist>'+
@@ -469,7 +507,7 @@ function renderDlg(){
      '<datalist id="contacts">'+uniq("contact").map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist>'+
      '<label>導入開始月<input type="month" id="f-month" value="'+esc(vv?vv.newMonth:(c?(c.newMonth||""):ymNow()))+'"></label>'+
      '<label>完了期限（すべての作業をいつまでに終えるか）<input type="date" id="f-due" value="'+esc(vv?vv.due:(c&&c.due||""))+'"></label>'+
-     '<div style="font-size:13px;color:var(--mute)">作業（チェックすると残りの作業に入ります）</div>'+taskRows(c,vv&&vv.tasks)+
+     
      (c&&c.summary?'':'<input type="hidden" id="f-summary" value="">')+(c&&c.summary?'<label>概要<textarea id="f-summary" rows="3" placeholder="例：保守契約。月ごとの点検を追記で残す">'+esc(vv?vv.summary:(c&&c.summary||""))+'</textarea></label>':'')+
      '<label>備考<textarea id="f-detail" rows="3" placeholder="設置場所・状態など">'+esc(vv?vv.detail:(c&&c.detail||""))+'</textarea></label>'+
 
@@ -569,6 +607,7 @@ function caseAoa(c){
   var rows=[["機種名",c.title],["導入開始月",ymShort(c.newMonth)],["メーカー名",c.target||""],["担当",c.contact||""],["概要",c.summary||""],["内容",c.detail||""],["完了期限",c.due?fmtDue(c.due):""],["登録日",fmtDate(c.created)],
     ["状態",c.closed?"完了":"作業中"],["完了日",c.closed?fmtDate(c.closed):""],[]];
   if((c.tasks||[]).length){rows.push(["作業","期限","状態","完了日","番号・リスト"]);c.tasks.forEach(function(t){rows.push([t.name,t.due?fmtDue(t.due):"",t.done?"完了":"未完了",t.done?fmtDate(t.done):"",t.note||""])});rows.push([])}
+  if(salesOf(c).length){rows.push(["撤去店舗","業者名","機種名","台数","金額（1台）","売却金額","回収日・引渡し日"]);salesOf(c).forEach(function(x){rows.push([x.store||"",x.vendor,x.model,x.count,x.price,x.total,[x.pickup?"回収 "+fmtDue(x.pickup):"",x.handover?"引渡し "+fmtDue(x.handover):""].filter(Boolean).join("／")])});rows.push([])}
   var hr=rows.length;
   rows.push(["No","記録日","時刻","何月分","前回からの日数","期限","内容"]);
   var ps=c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1});
@@ -635,6 +674,11 @@ function buildXlsx(list,withIndex){
     used["履歴一覧"]=1;
     sheets.push({name:"履歴一覧",xml:sheetXml(hr2,[26,18,12,16,8,12,12,60],function(r,ci){return r===0?1:(ci===7?3:0)})});
   }
+  if(withIndex){
+    var sr2=[["登録の機種名","撤去店舗","業者名","販売機種名","台数","金額（1台）","売却金額","回収日","引渡し日"]];
+    list.forEach(function(c){salesOf(c).forEach(function(x){sr2.push([c.title,x.store||"",x.vendor,x.model,x.count,x.price,x.total,x.pickup?fmtDue(x.pickup):"",x.handover?fmtDue(x.handover):""])})});
+    if(sr2.length>1){used["中古販売"]=1;sheets.push({name:"中古販売",xml:sheetXml(sr2,[26,18,22,26,8,14,14,12,12],function(r){return r===0?1:0})})}
+  }
   list.forEach(function(c){
     var a=caseAoa(c);
     sheets.push({name:sheetName(c,used),xml:sheetXml(a.rows,[11,16,8,12,14,12,60],function(r,ci){return r===a.hr?1:(r<a.hr&&ci===0?2:(r>a.hr&&ci===6?3:0))})});
@@ -667,9 +711,15 @@ function copyText(txt,btn){
 
 /* ===== 操作 ===== */
 app.addEventListener("input",function(e){
+  var sr=e.target.closest&&e.target.closest(".sale");
+  if(sr){var tt=sr.querySelector(".s-total");
+    if(e.target===tt){tt.dataset.manual=tt.value?"1":""}
+    else if(!tt.dataset.manual&&(tt.dataset.auto==="1"||!tt.value)){var n=num(sr.querySelector(".s-count").value),p=num(sr.querySelector(".s-price").value);tt.value=n!==""&&p!==""?n*p:"";tt.dataset.auto="1"}
+    return}
   if(e.target.id==="q"){view.q=e.target.value;var pos=e.target.selectionStart;render();var q=document.getElementById("q");q.focus();q.setSelectionRange(pos,pos)}
 });
 app.addEventListener("change",function(e){
+  if(e.target.getAttribute&&e.target.getAttribute("data-chk")){var sec=document.querySelector('.tk[data-for="'+e.target.id+'"]');if(sec)sec.hidden=!e.target.checked;return}
   if(e.target.id==="migfile"){
     var mf=e.target.files&&e.target.files[0];if(!mf)return;
     var fm=new FileReader();
@@ -726,8 +776,10 @@ app.addEventListener("click",function(e){
     if(!pe)return;
     view.dlg={type:"post",id:pe.id,text:pe.text,month:pe.month||"",at:toLocalInput(new Date(pe.at)),due:pe.due||"",photos:(pe.photos||[]).slice(),files:(pe.files||[]).slice()};
     render();return}
+  var as=t.closest("[data-addsale]");if(as){as.parentNode.querySelector(".sales").insertAdjacentHTML("beforeend",saleRow(null,document.getElementById("f-title").value));return}
+  var rs=t.closest("[data-rmsale]");if(rs){rs.parentNode.remove();return}
   var dn=t.closest("[data-done]");if(dn){var cd=find(view.id);var tk=(cd.tasks||[]).filter(function(x){return x.id===dn.getAttribute("data-done")})[0];
-    if(tk&&!tk.done){var at0=nowIso();tk.done=at0;cd.posts.push({id:uid(),at:at0,kind:"作業完了",taskId:tk.id,text:tk.name+" 完了"+(tk.note?"\n"+noteLabel(tk.name)+"："+tk.note:"")});syncAuto(cd);save();render()}return}
+    if(tk&&!tk.done){var at0=nowIso();tk.done=at0;cd.posts.push({id:uid(),at:at0,kind:"作業完了",taskId:tk.id,text:tk.name+" 完了"+(tk.sales||[]).map(function(x){return "\n"+saleText(x)}).join("")+(tk.note?"\n"+noteLabel(tk.name)+"："+tk.note:"")});syncAuto(cd);save();render()}return}
   var un=t.closest("[data-undo]");if(un){var cu=find(view.id);var uid0=un.getAttribute("data-undo");reopenTask(cu,uid0);cu.posts=cu.posts.filter(function(p){return p.id!==uid0});syncAuto(cu);save();render();return}
   var dp=t.closest("[data-delpost]");if(dp){
     var c=find(view.id);var pid=dp.getAttribute("data-delpost");
@@ -807,7 +859,7 @@ app.addEventListener("click",function(e){
       cases.push(nc);
     });
     view.dlg={type:"msg",text:mlist.length+"件を取り込みました。"};save();render();return}
-  if(act==="restoreyes"){var d0=view.dlg.data;cases=d0.cases;if(d0.settings)settings=Object.assign({},DEFAULT_SETTINGS,d0.settings);view.dlg=null;view.catf="all";save();applyTheme();render();return}
+  if(act==="restoreyes"){var d0=view.dlg.data;cases=d0.cases;if(d0.settings)settings=Object.assign({},DEFAULT_SETTINGS,d0.settings);migrate();view.dlg=null;view.catf="all";save();applyTheme();render();return}
   if(act==="settings"){view.name="settings";render();window.scrollTo(0,0);return}
   var c=find(view.id);
   if(act==="post"){
@@ -835,7 +887,7 @@ app.addEventListener("click",function(e){
 });
 
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-load(function(){applyTheme();render()});
+load(function(){migrate();applyTheme();render()});
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});</script>
 </body>
