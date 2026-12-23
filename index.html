@@ -206,8 +206,8 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
 
 <script>
 /* ===== 版数 ===== */
-var APP_VERSION="v0.5";
-var APP_DATE="2026-12-23";
+var APP_VERSION="v0.6";
+var APP_DATE="2026-12-24";
 
 /* ===== 設定 ===== */
 var DEFAULT_SETTINGS={theme:"white",photoMax:640,taskTypes:["新台枠リスト","下取りリスト","リユース返却発送","中古販売"]};
@@ -351,7 +351,7 @@ function taskRows(c,vals){
 }
 function readTasks(){return Array.prototype.map.call(document.querySelectorAll(".tk"),function(e){return{name:e.getAttribute("data-task"),on:document.getElementById(e.getAttribute("data-for")).checked,due:e.querySelector(".tkdue").value,note:e.querySelector(".tknote").value.trim(),sales:readSales(e)}})}
 function applyTasks(c,list){
-  c.tasks=list.filter(function(x){return x.on}).map(function(x){var o=(c.tasks||[]).filter(function(t){return t.name===x.name})[0];return{id:o?o.id:uid(),name:x.name,due:x.due,note:x.note,done:o?o.done:"",sales:(x.sales||[]).filter(function(r){return r.store||r.pickup||r.handover||r.vendor||r.count!==""||r.price!==""||r.total!==""}).map(function(r){if(!r.model)r.model=c.title;return r})}});
+  c.tasks=list.filter(function(x){return x.on}).map(function(x){var o=(c.tasks||[]).filter(function(t){return t.name===x.name})[0];return{id:o?o.id:uid(),name:x.name,due:x.due,note:x.note,done:o?o.done:"",sales:(x.sales||[]).filter(function(r){return r.store||r.pickup||r.handover||r.vendor||r.count!==""||r.price!==""||r.total!==""||(r.model&&(r.model!==c.title||c.autoT))}).map(function(r){if(!r.model&&!c.autoT)r.model=c.title;return r})}});
 }
 function renderTodo(c){
   var open=openTasks(c).sort(function(a,b){return (a.due||"9999")<(b.due||"9999")?-1:1});
@@ -500,7 +500,7 @@ function renderDlg(){
      '<h3>'+(c?'基本情報を編集':'新しい機種')+'</h3>'+
      '<div style="font-size:13px;color:var(--mute)">作業を選ぶ（チェックした項目の入力欄が下に出ます）</div>'+taskRows(c,vv&&vv.tasks)+
      '<div class="tkh">基本情報</div>'+
-     '<label>機種名<input id="f-title" value="'+esc(vv?vv.title:(c?c.title:""))+'" placeholder="例：サンプル機種A"></label>'+
+     '<label>機種名（中古販売だけなら空欄でも保存できます）<input id="f-title" value="'+esc(vv?vv.title:(c?c.title:""))+'" placeholder="例：サンプル機種A"></label>'+
      '<label>メーカー名（入力すると次から候補に出ます）<input id="f-target" value="'+esc(vv?vv.target:(c?c.target:""))+'" list="targets" placeholder="例：○○製作所">'+picks("target","f-target")+'</label>'+
      '<datalist id="targets">'+uniq("target").map(function(v){return '<option value="'+esc(v)+'">'}).join("")+'</datalist>'+
      '<label>担当（入力すると次から候補に出ます）<input id="f-contact" value="'+esc(vv?vv.contact:(c&&c.contact||""))+'" list="contacts" placeholder="例：山田さん">'+picks("contact","f-contact")+'</label>'+
@@ -818,11 +818,18 @@ app.addEventListener("click",function(e){
   if(act==="editat"){view.editAt=true;render();return}
   if(act==="casesave"){
     var title=document.getElementById("f-title").value.trim();
-    if(!title){document.getElementById("f-title").focus();return}
+    var autoT=!title;
+    if(autoT){
+      var sr=[];readTasks().forEach(function(x){if(x.on&&isSales(x.name))sr=sr.concat(x.sales||[])});
+      var m=sr.filter(function(r){return r.model})[0],v=sr.filter(function(r){return r.vendor||r.store})[0];
+      var any=sr.some(function(r){return r.count!==""||r.price!==""||r.total!==""||r.pickup||r.handover});
+      title=m?m.model:v?"中古販売 "+(v.vendor||v.store):any?"中古販売":"";
+    }
+    if(!title){var bar=document.querySelector('[data-act="casesave"]').parentNode,er=document.getElementById("f-err");if(!er){bar.insertAdjacentHTML("beforebegin",'<div id="f-err" role="alert" style="color:#b3261e;font-size:13px"></div>');er=document.getElementById("f-err")}er.textContent="機種名か、中古販売の内容を入れると保存できます。";return}
     var target=document.getElementById("f-target").value.trim(),contact=document.getElementById("f-contact").value.trim();
     var summary=document.getElementById("f-summary").value.trim(),detail=document.getElementById("f-detail").value.trim(),dueN=document.getElementById("f-due").value;
     if(view.dlg.id){
-      var c0=find(view.dlg.id);c0.title=title;c0.newMonth=document.getElementById("f-month").value;applyTasks(c0,readTasks());syncAuto(c0);c0.target=target;c0.contact=contact;c0.summary=summary;c0.detail=detail;
+      var c0=find(view.dlg.id);c0.title=title;c0.autoT=autoT;c0.newMonth=document.getElementById("f-month").value;applyTasks(c0,readTasks());delete c0.autoT;syncAuto(c0);c0.target=target;c0.contact=contact;c0.summary=summary;c0.detail=detail;
       if((c0.due||"")!==dueN){
         if(dueN)c0.posts.push({id:uid(),at:nowIso(),kind:"期限",text:"完了期限を "+fmtDue(dueN)+" に設定しました。",due:dueN});
         else c0.posts.push({id:uid(),at:nowIso(),kind:"期限",text:"完了期限を外しました。",undue:true});
@@ -833,7 +840,7 @@ app.addEventListener("click",function(e){
       if(dueN)fp.due=dueN;
       var ph0=(view.dlg.photos||[]).slice();if(ph0.length)fp.photos=ph0;var pf0=(view.dlg.files||[]).slice();if(pf0.length)fp.files=pf0;
       var nc={id:uid(),title:title,newMonth:document.getElementById("f-month").value,target:target,contact:contact,summary:summary,detail:detail,created:now,closed:null,due:dueN||"",posts:[fp]};
-      applyTasks(nc,readTasks());cases.push(nc);view.id=nc.id;view.name="detail";
+      nc.autoT=autoT;applyTasks(nc,readTasks());delete nc.autoT;cases.push(nc);view.id=nc.id;view.name="detail";
     }
     view.dlg=null;save();render();return}
   if(act==="copycase"){copyText(exportCase(find(view.id)),a);return}
