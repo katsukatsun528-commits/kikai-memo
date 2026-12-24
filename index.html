@@ -200,6 +200,11 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
 .sheet .chk input{width:18px;height:18px;padding:0;flex:none}.chk:has(input:checked){border-color:var(--accent);background:var(--panel);font-weight:700}
 .tkh{font-size:13px;font-weight:700;width:100%}.tk[hidden]{display:none}
 #basic{display:flex;flex-direction:column;gap:6px}#basic[hidden]{display:none}
+.bkwarn{background:#fdf1dc;color:#7a4d05;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:12px}
+.help{border-bottom:1px solid var(--line);padding:6px 0}.help summary{font-weight:700}.help p{margin:4px 0 4px 14px}
+#imgview{position:fixed;inset:0;z-index:99;overflow:auto;background:#5b6068;padding:env(safe-area-inset-top,0) 12px 24px}
+#imgview .ivbar{position:sticky;top:0;display:flex;gap:8px;justify-content:space-between;padding:8px 0;background:#5b6068}
+#imgview .note{color:#fff}#imgview img{display:block;width:100%;max-width:520px;margin:0 auto 12px}
 </style>
 </head>
 <body>
@@ -207,7 +212,7 @@ input:not([type=checkbox]),select,textarea{font-size:16px!important}
 
 <script>
 /* ===== 版数 ===== */
-var APP_VERSION="v0.9";
+var APP_VERSION="v1.0";
 var APP_DATE="2026-12-24";
 
 /* ===== 設定 ===== */
@@ -400,6 +405,7 @@ function renderList(){
   h+='<div class="seg" role="group" aria-label="状態">'+
     seg("doing","作業中 "+nDoing)+seg("done","完了 "+nDone)+seg("all","すべて "+base.length)+'</div>'+
     '<div class="sortrow">並び順 <button data-sort="upd" aria-pressed="'+(view.sort==="upd")+'">更新が新しい順</button><button data-sort="due" aria-pressed="'+(view.sort==="due")+'">期限が近い順</button></div></div>';
+  if(backupOld())h+='<div class="bkwarn">14日以上バックアップしていません。設定の「バックアップと復元」で保存してください。</div>';
   if(!list.length){h+='<p class="empty">'+(cases.length?'該当する機械がありません。':'まだ登録がありません。右下の「＋ 新しい機種」から始めます。')+'</p>'}
   else{
     h+='<ul class="rows">';
@@ -418,20 +424,83 @@ function renderList(){
 function catBtn(k,label){return '<button data-catf="'+esc(k)+'" aria-pressed="'+(view.catf===k)+'">'+esc(label)+'</button>'}
 function fmtShortDate(iso){var d=new Date(iso);return (d.getMonth()+1)+"/"+d.getDate()}
 
+var HELP=[
+["使い方の流れ",["1. 右下の「＋ 新しい機種」で、作業を選んで登録します。","2. 開いて、経過を追記します。","3. 作業が終わったら「完了」を押します。全部終わると完了の一覧へ移ります。"]],
+["場面別の対処",["保存できないと出た：バックアップを保存してから、古い写真を削除します。","間違えて完了にした：経過の「未完了に戻す」か「再開する」を押します。","画像が写真に保存できない：画像を長押しして保存します。","機種が見つからない：上のタブを「すべて」にします。"]],
+["用語とエラーの説明",["何月分：その記録がどの月の分かを示します。","中古販売だけの記録：一覧は「販売日・業者名」で表示します。","「保存できませんでした」：端末の空きや写真の多さが原因のことがあります。"]],
+["困ったときに見る場所",["設定の「バックアップと復元」で、最後に保存した日を確認します。","バックアップのファイルは、保存時に選んだ場所（iPhoneの「ファイル」など）にあります。","データはこの端末の中だけにあります。"]]];
+function backupOld(){return cases.length>0&&(!settings.lastBackup||Date.now()-new Date(settings.lastBackup).getTime()>=14*864e5)}
+/* 画像で保存 */
+function caseImages(c,done){
+  var W=1080,H=1528,M=56,pages=[],cv,g,y;
+  function page(){cv=document.createElement("canvas");cv.width=W;cv.height=H;g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.textBaseline="top";pages.push(cv);y=M}
+  function room(h){if(y+h>H-M-30)page()}
+  function text(str,size,color,bold,gap){
+    g.font=(bold?"bold ":"")+size+'px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+    var lh=Math.round(size*1.5),font=g.font;
+    String(str).split("\n").forEach(function(par){
+      var line="";Array.from(par).forEach(function(ch){if(g.measureText(line+ch).width>W-M*2&&line){put(line);line=ch}else line+=ch});put(line)});
+    function put(l){room(lh);g.font=font;g.fillStyle=color||"#1c2430";g.fillText(l,M,y);y+=lh}
+    y+=gap||0;
+  }
+  function sec(t){y+=14;room(90);g.fillStyle="#1f6f8b";g.fillRect(M,y,W-M*2,3);y+=14;text(t,30,"#1f6f8b",true,4)}
+  var imgs={},need=[];c.posts.forEach(function(p){(p.photos||[]).forEach(function(u){need.push(u)})});
+  var left=need.length;
+  function draw(){
+    page();
+    text(c.title||"（名称なし）",46,null,true,6);
+    var facts=[c.closed?"完了":"作業中"];
+    if(saleOnly(c)){var si=saleInfo(c);facts.push("販売日 "+(si.date?fmtDue(si.date):"未定"),"業者名 "+(si.vendor||"未設定"))}
+    else{if(c.newMonth)facts.push(ymShort(c.newMonth));facts.push("メーカー "+(c.target||"未設定"));if(c.contact)facts.push("担当 "+c.contact);if(c.due)facts.push("期限 "+fmtDue(c.due))}
+    facts.push("登録日 "+fmtDate(c.created));
+    text(facts.join("　"),28,"#4a5260");
+    if(salesOf(c).length){sec("中古販売");salesOf(c).forEach(function(x){text(saleText(x),30,null,false,6)})}
+    if(c.summary){sec("概要");text(c.summary,30)}
+    if(c.detail){sec("備考");text(c.detail,30)}
+    if(openTasks(c).length){sec("残りの作業");openTasks(c).forEach(function(t){text("・"+t.name+(t.due?"（期限 "+fmtDue(t.due)+"）":""),30)})}
+    sec("経過");
+    c.posts.slice().sort(function(a,b){return a.at<b.at?-1:1}).forEach(function(p){
+      room(130);text(fmtDate(p.at)+" "+fmtTime(p.at)+(p.month&&!saleOnly(c)?"　"+shortMonth(p.month):""),24,"#6b7380");
+      text(p.text+((p.files||[]).length?"（PDF "+p.files.length+"件）":""),30,null,false,8);
+      var list=(p.photos||[]).map(function(u){return imgs[u]}).filter(Boolean),cw=(W-M*2-20)/2,ch=360;
+      for(var i=0;i<list.length;i+=2){room(ch+14);list.slice(i,i+2).forEach(function(im,j){var k=Math.min(cw/im.width,ch/im.height);g.drawImage(im,M+j*(cw+20),y,im.width*k,im.height*k)});y+=ch+14}
+      y+=8;
+    });
+    pages.forEach(function(cv,i){var gg=cv.getContext("2d");gg.font='22px sans-serif';gg.fillStyle="#6b7380";gg.textBaseline="top";gg.fillText("機械メモ　"+(i+1)+" / "+pages.length,M,H-M)});
+    done(pages.map(function(cv){return cv.toDataURL("image/jpeg",0.85)}));
+  }
+  if(!left)return draw();
+  need.forEach(function(u){var im=new Image();im.onload=function(){imgs[u]=im;if(!--left)draw()};im.onerror=function(){if(!--left)draw()};im.src=u});
+}
+function openImages(c){caseImages(c,function(list){
+  var old=document.getElementById("imgview");if(old)old.remove();
+  var v=document.createElement("div");v.id="imgview";
+  v.innerHTML='<div class="ivbar"><button class="btn" data-iv="close">閉じる</button><button class="btn primary" data-iv="save">写真に保存</button></div><p class="note">内容を確認してから保存してください。「写真に保存」で開く画面では「画像を保存」を選びます。うまくいかないときは、画像を長押しします。</p>'+list.map(function(u){return '<img src="'+u+'" alt="書き出し画像">'}).join("");
+  document.body.appendChild(v);
+  v.addEventListener("click",function(e){
+    var b=e.target.closest("[data-iv]");if(!b)return;
+    if(b.getAttribute("data-iv")==="close"){v.remove();return}
+    var files=list.map(function(u,i){var bin=atob(u.split(",")[1]),a=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new File([a],"機械メモ_"+(i+1)+".jpg",{type:"image/jpeg"})});
+    if(navigator.canShare&&navigator.canShare({files:files}))navigator.share({files:files}).catch(function(){});
+    else v.querySelector(".note").textContent="この端末では共有画面が使えません。画像を長押しして保存してください。";
+  });
+})}
 function renderSettings(){
   var h='<header class="top"><button class="back" data-act="back">← 一覧</button><h1>設定</h1><span class="ver">'+esc(APP_VERSION)+' / '+esc(APP_DATE)+'</span></header>';
+  h+='<section class="sset"><h2>バックアップと復元</h2><p class="note">'+(settings.lastBackup?'最後のバックアップ：'+fmtDate(settings.lastBackup)+' '+fmtTime(settings.lastBackup)+'。':'まだバックアップしていません。')+
+    '写真も含めて残すときは「バックアップを保存」を使います。保存先は、iPhoneの「ファイル」でiCloud Driveを選べます。</p><div class="actions">'+
+    '<button class="btn" data-act="jsonsave">バックアップを保存（写真つき）</button>'+
+    '<label class="btn photobtn">バックアップから復元<input type="file" id="restore" accept=".json,application/json" hidden></label></div></section>';
+  h+='<section class="sset"><h2>Excel書き出し</h2><p class="note">機械ごとのシートと、全部の履歴をまとめたシートが入ります（写真は枚数のみ）。</p><div class="actions"><button class="btn primary" data-act="xlsxall">Excelで書き出す</button></div></section>';
   h+='<section class="sset"><h2>背景の色</h2><p class="note">画面全体の明るさを選びます。</p><div class="seg" role="group" aria-label="背景の色">'+
     [["white","白"],["gray","グレー"],["black","黒"],["auto","端末に合わせる"]].map(function(o){return '<button data-bg="'+o[0]+'" aria-pressed="'+((settings.theme||"white")===o[0])+'">'+o[1]+'</button>'}).join("")+'</div></section>';
-  h+=settingsSection("taskTypes","作業の項目","機種の登録画面でチェックできる項目です。");
   var u=usage();
   h+='<section class="sset"><h2>写真の大きさ</h2><p class="note">大きいほど細部まで見えますが、保存できる枚数は減ります。変更は、これから追加する写真に反映されます。現在 '+u.n+'枚・約'+u.kb+'KB（PDF '+u.pn+'件・約'+u.pkb+'KB）。</p><div class="seg" role="group" aria-label="写真の大きさ">'+
     [[640,"小"],[800,"標準"],[1024,"大"]].map(function(o){return '<button data-pm="'+o[0]+'" aria-pressed="'+((settings.photoMax||800)===o[0])+'">'+o[1]+'（長辺'+o[0]+'px）</button>'}).join("")+'</div></section>';
-  h+='<section class="sset"><h2>バックアップ</h2><p class="note">'+(settings.lastBackup?'最後のバックアップ：'+fmtDate(settings.lastBackup)+' '+fmtTime(settings.lastBackup)+'。':'まだバックアップしていません。')+
-    'Excelは、機械ごとのシートと、全部の履歴をまとめたシートが入ります（写真は枚数のみ）。写真も含めて残すときは「バックアップを保存」を使います。保存先は、iPhoneの「ファイル」でiCloud Driveを選べます。</p><div class="actions">'+
-    '<button class="btn primary" data-act="xlsxall">Excelで書き出す</button><button class="btn" data-act="jsonsave">バックアップを保存（写真つき）</button>'+
-    '<label class="btn photobtn">バックアップから復元<input type="file" id="restore" accept=".json,application/json" hidden></label></div></section>';
+  h+=settingsSection("taskTypes","作業の項目","機種の登録画面でチェックできる項目です。");
   h+='<section class="sset"><h2>メモ統合から取り込む</h2><p class="note">メモ統合の「移行データの抽出」で書き出したファイルを読み込みます。同じメモを2回取り込んでも、重複しません。今あるデータは消えません。</p><div class="bar">'+
     '<label class="btn photobtn">移行データを読み込む<input type="file" id="migfile" accept=".json,application/json" hidden></label></div></section>';
+  h+='<section class="sset"><h2>ヘルプ</h2>'+HELP.map(function(q){return '<details class="help"><summary>'+q[0]+'</summary>'+q[1].map(function(l){return '<p>'+l+'</p>'}).join("")+'</details>'}).join("")+'<p class="note">版数 '+esc(APP_VERSION)+' / '+esc(APP_DATE)+'</p></section>';
   h+='<div class="foot">データはこの端末の中に保存されます。</div>';
   return h;
 }
@@ -464,7 +533,7 @@ function renderDetail(){
     '</div>'+(c.summary?'<div class="blk"><b>概要</b><p>'+esc(c.summary)+'</p></div>':'')+(salesOf(c).length?'<div class="blk"><b>中古販売</b>'+salesOf(c).map(function(x){return '<p>'+esc(saleText(x))+'</p>'}).join("")+'</div>':'')+(c.detail?'<div class="blk"><b>備考</b><p>'+esc(c.detail)+'</p></div>':'')+(function(){var h2="";c.posts.forEach(function(p){(p.photos||[]).forEach(function(u,i){h2+='<button class="th" data-ph="'+p.id+':'+i+'" aria-label="写真を大きく見る"><img src="'+u+'" alt="添付画像"></button>'})});return h2?'<div class="blk"><b>添付画像</b><div class="thumbs">'+h2+'</div></div>':''})()+'<div class="actions"><button class="btn small" data-act="edit">基本情報を編集</button></div></div>';
   var acts='<div class="actions">'+
     (c.closed?'<button class="btn" data-act="reopen">再開する</button>':'<button class="btn ok" data-act="close">完了にする</button>')+
-    '<button class="btn" data-act="xlsxcase">Excelで保存</button><button class="btn" data-act="copycase">Excel用にコピー</button><button class="btn" data-act="delcase">機種を削除</button></div></div>';
+    '<button class="btn primary" data-act="imgcase">画像で保存</button><button class="btn" data-act="xlsxcase">Excelで保存</button><button class="btn" data-act="copycase">Excel用にコピー</button><button class="btn" data-act="delcase">機種を削除</button></div></div>';
   if(c.closed){h+='<div class="closedbox">'+fmtDate(c.closed)+' '+fmtTime(c.closed)+' に完了にしました。続きを書き足すと記録に残ります。</div>'}
   h+='<h3 class="sech">経過</h3><ol class="feed">';
   posts.forEach(function(p){
@@ -878,6 +947,7 @@ app.addEventListener("click",function(e){
     });
     view.dlg={type:"msg",text:mlist.length+"件を取り込みました。"};save();render();return}
   if(act==="restoreyes"){var d0=view.dlg.data;cases=d0.cases;if(d0.settings)settings=Object.assign({},DEFAULT_SETTINGS,d0.settings);migrate();view.dlg=null;view.catf="all";save();applyTheme();render();return}
+  if(act==="imgcase"){openImages(find(view.id));return}
   if(act==="settings"){view.name="settings";render();window.scrollTo(0,0);return}
   var c=find(view.id);
   if(act==="post"){
